@@ -23,6 +23,7 @@ export default function AddSchedulePage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [mode, setMode] = useState<"image" | "manual">("image");
   const [performanceTitle, setPerformanceTitle] = useState("");
+  const [performanceStartDate, setPerformanceStartDate] = useState("");
 
   // 이미지 추출 모드 상태
   const [imageFiles, setImageFiles] = useState<File[]>([]);
@@ -53,6 +54,7 @@ export default function AddSchedulePage() {
     getDoc(doc(db, "performances", performanceId)).then((snap) => {
       if (snap.exists()) {
         setPerformanceTitle(snap.data().title);
+        setPerformanceStartDate(snap.data().startDate ?? "");
       }
     });
   }, [profile, performanceId]);
@@ -85,6 +87,7 @@ export default function AddSchedulePage() {
     try {
       const formData = new FormData();
       imageFiles.forEach((f) => formData.append("images", f));
+      if (performanceStartDate) formData.append("startDate", performanceStartDate);
       const res = await fetch("/api/extract-schedule", { method: "POST", body: formData });
       if (!res.ok) {
         const data = await res.json();
